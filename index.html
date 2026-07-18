@@ -2,220 +2,213 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>CAT Profile Evaluator</title>
+<title>CAT Profile Evaluator — Dashboard</title>
 <style>
   :root{
-    --bg:#F4ECDC;
-    --panel:#FAF4E7;
-    --panel2:#FFFFFF;
-    --line:#D9C8A8;
-    --ink:#241E1B;
-    --ink-dim:#6E6156;
-    --maroon:#7A1620;
-    --maroon-deep:#5A1017;
-    --crimson:#8C2A2A;
-    --green:#3F6B3F;
-    --amber:#946B1E;
+    --bg:#0B0E14;
+    --bg-elev:#12161F;
+    --bg-elev2:#171C27;
+    --bg-elev3:#1D2330;
+    --line:#262C3A;
+    --line-soft:#1B2029;
+    --ink:#E9EBF1;
+    --ink-dim:#8891A3;
+    --ink-faint:#545D70;
+    --maroon:#C13A4A;
+    --maroon-soft:rgba(193,58,74,.16);
+    --maroon-line:rgba(193,58,74,.4);
+    --green:#4FAE6D;
+    --green-soft:rgba(79,174,109,.14);
+    --amber:#D9A441;
+    --amber-soft:rgba(217,164,65,.14);
+    --red:#E05252;
+    --red-soft:rgba(224,82,82,.13);
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);}
-  body{
-    font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
-    padding:28px 18px 40px;
-  }
-  .wrap{max-width:880px;margin:0 auto;}
+  body{font-family:var(--sans); font-size:14px; -webkit-font-smoothing:antialiased;}
+  a{color:inherit;}
 
-  .brandbar{
-    display:flex; align-items:center; gap:8px; margin:0 0 16px 2px;
+  .app{max-width:1180px; margin:0 auto; padding:22px 20px 46px;}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding-bottom:16px; margin-bottom:18px; border-bottom:1px solid var(--line);
+    flex-wrap:wrap; gap:12px;
   }
-  .brandbar .mark{
-    width:9px; height:9px; background:var(--maroon); border-radius:50%; display:inline-block;
+  .brand{display:flex; align-items:center; gap:8px;}
+  .brand .mark{width:8px; height:8px; border-radius:2px; background:var(--maroon); display:inline-block;}
+  .brand .name{font-family:var(--mono); font-size:12.5px; letter-spacing:.06em; font-weight:600; color:var(--ink);}
+  .topbar .title-block{margin-right:auto; margin-left:22px;}
+  .topbar h1{font-size:16px; font-weight:600; margin:0; letter-spacing:.01em;}
+  .topbar .meta{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); letter-spacing:.05em; text-transform:uppercase; margin-top:2px;}
+  .live-pill{
+    display:flex; align-items:center; gap:6px;
+    font-family:var(--mono); font-size:10.5px; color:var(--green); letter-spacing:.05em; text-transform:uppercase;
+    border:1px solid rgba(79,174,109,.3); background:var(--green-soft); padding:5px 10px; border-radius:20px;
   }
-  .brandbar .name{
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size:13px; letter-spacing:.06em; color:var(--maroon-deep); font-weight:700;
+  .live-pill .dot{width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid; grid-template-columns:260px 1fr; gap:18px; align-items:start;}
+  @media (max-width:880px){ .layout{grid-template-columns:1fr;} }
+
+  .panel{background:var(--bg-elev); border:1px solid var(--line); border-radius:6px;}
+  .panel-head{
+    padding:13px 16px; border-bottom:1px solid var(--line);
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-dim);
+    display:flex; justify-content:space-between; align-items:center;
   }
 
-  .ticket{
-    border:1px solid var(--line);
-    background:
-      linear-gradient(180deg, var(--panel), var(--panel) 60px, var(--panel) 100%);
-    position:relative;
-    overflow:hidden;
-  }
-  .ticket::before{
-    content:"";
-    position:absolute; inset:6px;
-    border:1px dashed #C9B489;
-    pointer-events:none;
-  }
-  .head{
-    padding:26px 30px 18px;
-    border-bottom:1px solid var(--line);
-    display:flex; justify-content:space-between; align-items:flex-end; gap:16px;
-    flex-wrap:wrap;
-  }
-  .head .eyebrow{
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    letter-spacing:.18em; font-size:11px; color:var(--maroon); text-transform:uppercase;
-  }
-  h1{
-    margin:6px 0 4px; font-size:30px; font-weight:400; letter-spacing:.01em; color:var(--ink);
-  }
-  .sub{ color:var(--ink-dim); font-size:14px; max-width:480px; line-height:1.5;}
-  .serial{
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size:12px; color:var(--ink-dim); text-align:right; line-height:1.7;
-  }
-  .serial b{color:var(--ink);}
-
-  .body{padding:26px 30px 30px;}
-
-  .grid{
-    display:grid; grid-template-columns:1fr 1fr; gap:18px 22px;
-  }
-  @media (max-width:600px){ .grid{grid-template-columns:1fr;} }
-
-  .field{margin-bottom:4px;}
-  label{
-    display:block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim);
-    margin-bottom:8px;
+  /* ---------- filters (sidebar) ---------- */
+  .filters-body{padding:16px;}
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-dim);
+    margin-bottom:7px; font-weight:600;
   }
   select, input[type=number]{
-    width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--ink);
-    padding:10px 12px; font-family: 'Iowan Old Style', Palatino, Georgia, serif; font-size:15px; border-radius:2px;
+    width:100%; background:var(--bg-elev2); border:1px solid var(--line); color:var(--ink);
+    padding:9px 10px; font-family:var(--sans); font-size:13.5px; border-radius:4px;
   }
-  select:focus, input:focus{outline:2px solid var(--maroon); outline-offset:1px;}
-
-  .slider-row{display:flex; align-items:center; gap:14px;}
+  select:focus, input:focus{outline:none; border-color:var(--maroon);}
+  .slider-row{display:flex; flex-direction:column; gap:8px;}
+  .pct-readout{font-family:var(--mono); font-size:30px; font-weight:700; color:var(--maroon); line-height:1;}
   input[type=range]{
-    -webkit-appearance:none; flex:1; height:2px; background:var(--line); border-radius:2px;
+    -webkit-appearance:none; width:100%; height:3px; background:var(--line); border-radius:2px; margin-top:4px;
   }
   input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
-    background:var(--maroon); cursor:pointer; border:2px solid var(--bg);
+    -webkit-appearance:none; width:14px; height:14px; border-radius:50%;
+    background:var(--maroon); cursor:pointer; border:2px solid var(--bg-elev);
   }
-  .pct-readout{
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size:22px; color:var(--maroon); min-width:78px; text-align:right;
-  }
-
-  .row-pair{display:grid; grid-template-columns:1fr 1fr; gap:18px 22px; margin-top:18px;}
-  @media (max-width:600px){ .row-pair{grid-template-columns:1fr;} }
-
-  .checks{display:flex; gap:22px; flex-wrap:wrap; margin-top:6px;}
-  .chk{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--ink-dim);}
+  .chk{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-dim); margin-top:2px;}
   .chk input{accent-color:var(--maroon);}
 
   .evaluate-btn{
-    margin-top:24px; width:100%; padding:14px; background:var(--maroon); color:#FAF4E7;
-    border:none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    letter-spacing:.12em; text-transform:uppercase; font-size:13px; font-weight:700;
-    cursor:pointer; transition:transform .15s ease, background .15s ease;
+    width:100%; padding:12px; background:var(--maroon); color:#FBEFEF;
+    border:none; font-family:var(--mono); letter-spacing:.08em; text-transform:uppercase;
+    font-size:11.5px; font-weight:700; border-radius:4px; cursor:pointer;
+    transition:background .15s ease, transform .15s ease;
   }
-  .evaluate-btn:hover{background:var(--maroon-deep);}
-  .evaluate-btn:active{transform:scale(.985);}
+  .evaluate-btn:hover{background:#A82F3D;}
+  .evaluate-btn:active{transform:scale(.98);}
 
-  /* results */
-  #results{margin-top:30px; display:none;}
-  .stamp-zone{
-    display:flex; justify-content:center; margin:10px 0 26px;
-  }
-  .stamp{
-    width:150px; height:150px; border-radius:50%;
-    border:3px solid var(--maroon);
-    display:flex; align-items:center; justify-content:center; text-align:center;
-    transform:rotate(-9deg) scale(.4); opacity:0;
-    color:var(--maroon);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    text-transform:uppercase; letter-spacing:.06em; font-size:13px; line-height:1.4;
-    padding:10px; font-weight:700;
-    box-shadow: inset 0 0 0 3px rgba(122,22,32,.15);
-  }
-  .stamp.strong{border-color:var(--green); color:var(--green); box-shadow: inset 0 0 0 3px rgba(63,107,63,.15);}
-  .stamp.stamped{animation: stampIn .35s cubic-bezier(.2,1.4,.5,1) forwards;}
-  @keyframes stampIn{
-    0%{transform:rotate(-9deg) scale(.4); opacity:0;}
-    60%{transform:rotate(-7deg) scale(1.08); opacity:1;}
-    100%{transform:rotate(-7deg) scale(1); opacity:1;}
-  }
+  /* ---------- main column ---------- */
+  .main-col{display:flex; flex-direction:column; gap:16px;}
 
-  table{width:100%; border-collapse:collapse; font-size:14px;}
+  /* KPI tiles */
+  .kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  @media (max-width:700px){ .kpi-row{grid-template-columns:repeat(2,1fr);} }
+  .kpi{
+    background:var(--bg-elev); border:1px solid var(--line); border-radius:6px; padding:16px;
+  }
+  .kpi .kpi-label{font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint);}
+  .kpi .kpi-value{font-size:34px; font-weight:700; margin-top:8px; line-height:1; font-family:var(--sans); letter-spacing:-.02em;}
+  .kpi .kpi-sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px;}
+  .kpi.accent .kpi-value{color:var(--maroon);}
+  .kpi.good .kpi-value{color:var(--green);}
+
+  /* chart panel */
+  .chart-body{padding:18px 20px 20px;}
+  .scale-labels{
+    display:flex; justify-content:space-between; font-family:var(--mono); font-size:9.5px;
+    color:var(--ink-faint); margin-bottom:10px; padding-left:132px;
+  }
+  .bullet-row{display:flex; align-items:center; gap:12px; padding:9px 0;}
+  .bullet-row .b-label{width:120px; flex:0 0 120px; font-size:12.5px; color:var(--ink); text-align:right; padding-right:4px;}
+  .bullet-row .b-label .code{display:block; font-family:var(--mono); font-size:9.5px; color:var(--ink-faint); margin-top:1px;}
+  .b-track{
+    position:relative; flex:1; height:20px; background:var(--bg-elev2); border-radius:3px; overflow:visible;
+  }
+  .b-fill{
+    position:absolute; top:0; left:0; height:100%; border-radius:3px 0 0 3px;
+    transition:width .5s ease;
+  }
+  .b-fill.strong{background:var(--green-soft); border-right:2px solid var(--green);}
+  .b-fill.mid{background:var(--amber-soft); border-right:2px solid var(--amber);}
+  .b-fill.low{background:var(--red-soft); border-right:2px solid var(--red);}
+  .b-marker{
+    position:absolute; top:-4px; width:2px; height:28px; background:var(--ink);
+  }
+  .b-marker::after{
+    content:""; position:absolute; top:-5px; left:50%; transform:translateX(-50%);
+    width:6px; height:6px; border-radius:50%; background:var(--ink);
+  }
+  .legend{display:flex; gap:18px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); flex-wrap:wrap;}
+  .legend-item{display:flex; align-items:center; gap:7px; font-size:11px; color:var(--ink-dim);}
+  .legend-swatch{width:10px; height:10px; border-radius:2px;}
+
+  /* table panel */
+  table{width:100%; border-collapse:collapse;}
   thead th{
-    text-align:left; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim);
-    padding:0 10px 10px; border-bottom:1px solid var(--line);
+    text-align:left; font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--ink-faint); padding:12px 16px; border-bottom:1px solid var(--line); font-weight:600;
   }
-  tbody td{padding:12px 10px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  tbody td{padding:13px 16px; border-bottom:1px solid var(--line-soft); vertical-align:middle; font-size:13.5px;}
   tbody tr:last-child td{border-bottom:none;}
-  .inst-name{font-size:15.5px; color:var(--ink);}
-  .inst-code{color:var(--ink-dim); font-size:12px; margin-left:6px;}
-  .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}
+  tbody tr:hover{background:var(--bg-elev2);}
+  .inst-name{font-size:14.5px; font-weight:600; color:var(--ink);}
+  .inst-code{color:var(--ink-faint); font-size:11px; margin-left:6px; font-family:var(--mono);}
+  .mono{font-family:var(--mono); font-variant-numeric:tabular-nums;}
+  .num-lg{font-size:15px; font-weight:600;}
   .gap-pos{color:var(--green);}
-  .gap-neg{color:var(--crimson);}
+  .gap-neg{color:var(--red);}
   .badge{
-    display:inline-block; padding:4px 10px; border-radius:2px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; white-space:nowrap;
+    display:inline-block; padding:4px 10px; border-radius:20px; font-family:var(--mono);
+    font-size:10px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; font-weight:600;
   }
-  .b-strong{background:rgba(63,107,63,.12); color:var(--green); border:1px solid rgba(63,107,63,.35);}
-  .b-mid{background:rgba(148,107,30,.12); color:var(--amber); border:1px solid rgba(148,107,30,.35);}
-  .b-low{background:rgba(140,42,42,.10); color:var(--crimson); border:1px solid rgba(140,42,42,.30);}
+  .b-strong{background:var(--green-soft); color:var(--green); border:1px solid rgba(79,174,109,.35);}
+  .b-mid{background:var(--amber-soft); color:var(--amber); border:1px solid rgba(217,164,65,.35);}
+  .b-low{background:var(--red-soft); color:var(--red); border:1px solid rgba(224,82,82,.3);}
 
-  .foot-note{
-    margin-top:22px; padding-top:16px; border-top:1px solid var(--line);
-    font-size:12px; color:var(--ink-dim); line-height:1.6;
-  }
-  .foot-note b{color:var(--ink);}
+  .note{padding:14px 20px; font-size:11.5px; color:var(--ink-faint); line-height:1.6; border-top:1px solid var(--line);}
+  .note b{color:var(--ink-dim);}
 
+  /* footer */
   .contact-footer{
-    margin-top:22px; padding-top:18px; text-align:center;
-    display:flex; flex-direction:column; align-items:center; gap:8px;
+    margin-top:28px; padding-top:18px; border-top:1px solid var(--line);
+    display:flex; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap;
   }
-  .contact-label{
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-dim);
-  }
+  .contact-label{font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint);}
   .contact-links a{
-    color:var(--maroon-deep); text-decoration:none; font-size:14px;
-    font-family: 'Iowan Old Style', Palatino, Georgia, serif; font-style:italic;
-    border-bottom:1px solid transparent;
+    color:var(--ink-dim); text-decoration:none; font-size:13px; padding:5px 12px;
+    border:1px solid var(--line); border-radius:20px; transition:all .15s ease;
   }
-  .contact-links a:hover{border-bottom-color:var(--maroon-deep);}
-  .contact-links .dot{color:var(--line); margin:0 10px;}
+  .contact-links a:hover{color:var(--ink); border-color:var(--maroon); background:var(--maroon-soft);}
+  .contact-links{display:flex; gap:10px;}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="brandbar">
-    <span class="mark"></span>
-    <span class="name">rachitray.ai</span>
-  </div>
-  <div class="ticket">
-    <div class="head">
-      <div>
-        <div class="eyebrow">Admission Probability &middot; CAT Cycle</div>
-        <h1>Profile Evaluator</h1>
-        <div class="sub">IIM Bangalore &middot; Lucknow &middot; Ahmedabad &middot; Calcutta &middot; Kozhikode &middot; Indore, and FMS Delhi.</div>
-      </div>
-      <div class="serial">
-        FORM NO. <b>CAT&ndash;BLACKI/07</b><br>
-        CYCLE&nbsp;<b>2025&ndash;26</b><br>
-        VALID FOR&nbsp;<b>1 SESSION</b>
-      </div>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand"><span class="mark"></span><span class="name">rachitray.ai</span></div>
+    <div class="title-block">
+      <h1>CAT Profile Evaluator</h1>
+      <div class="meta">IIM B·L·A·C·K·I + FMS Delhi &middot; Admission Probability Dashboard</div>
     </div>
+    <div class="live-pill"><span class="dot"></span>2025–26 Cycle</div>
+  </div>
 
-    <div class="body">
-      <div class="field">
-        <label>Overall CAT percentile</label>
-        <div class="slider-row">
-          <input type="range" id="pctl" min="60" max="100" step="0.1" value="95">
-          <div class="pct-readout" id="pctlOut">95.0</div>
+  <div class="layout">
+
+    <!-- FILTERS -->
+    <div class="panel">
+      <div class="panel-head">Your Inputs</div>
+      <div class="filters-body">
+
+        <div class="field">
+          <label>Overall CAT Percentile</label>
+          <div class="slider-row">
+            <div class="pct-readout" id="pctlOut">95.0</div>
+            <input type="range" id="pctl" min="60" max="100" step="0.1" value="95">
+          </div>
         </div>
-      </div>
 
-      <div class="grid" style="margin-top:20px;">
         <div class="field">
           <label>Category</label>
           <select id="category">
@@ -227,6 +220,7 @@
             <option value="-22">ST</option>
           </select>
         </div>
+
         <div class="field">
           <label>Gender</label>
           <select id="gender">
@@ -235,54 +229,94 @@
             <option value="other">Other / prefer not to say</option>
           </select>
         </div>
+
         <div class="field">
-          <label>Full-time work experience (months, by intake)</label>
+          <label>Work-Ex (months, by intake)</label>
           <input type="number" id="workex" min="0" max="120" value="24">
         </div>
+
         <div class="field">
-          <label>10th marks (%)</label>
+          <label>10th Marks (%)</label>
           <input type="number" id="marks10" min="0" max="100" value="85">
         </div>
+
         <div class="field">
-          <label>12th marks (%)</label>
+          <label>12th Marks (%)</label>
           <input type="number" id="marks12" min="0" max="100" value="80">
         </div>
+
         <div class="field">
-          <label>Graduation marks (% or CGPA&times;9.5)</label>
+          <label>Graduation Marks (% / CGPA×9.5)</label>
           <input type="number" id="marksGrad" min="0" max="100" value="70">
         </div>
-      </div>
 
-      <div class="row-pair">
-        <div class="checks">
-          <label class="chk"><input type="checkbox" id="nonEngg"> Non-engineering academic background</label>
+        <div class="field">
+          <label class="chk"><input type="checkbox" id="nonEngg"> Non-engineering background</label>
+        </div>
+
+        <button class="evaluate-btn" id="evalBtn">Evaluate Profile</button>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-col">
+
+      <div class="kpi-row" id="kpiRow">
+        <div class="kpi accent">
+          <div class="kpi-label">Your Percentile</div>
+          <div class="kpi-value" id="kpiPctl">95.0</div>
+          <div class="kpi-sub" id="kpiPctlSub">Overall CAT score</div>
+        </div>
+        <div class="kpi good">
+          <div class="kpi-label">Strong-Chance Institutes</div>
+          <div class="kpi-value" id="kpiStrong">0 / 7</div>
+          <div class="kpi-sub">Est. gap ≥ +0.5</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Profile Adjustment</div>
+          <div class="kpi-value" id="kpiAdj">0.0</div>
+          <div class="kpi-sub">From work-ex, academics, diversity</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Closest Reach</div>
+          <div class="kpi-value" id="kpiReach">—</div>
+          <div class="kpi-sub" id="kpiReachSub">Institute nearest your cutoff</div>
         </div>
       </div>
 
-      <button class="evaluate-btn" id="evalBtn">Evaluate Profile</button>
-
-      <div id="results">
-        <div class="stamp-zone">
-          <div class="stamp" id="stamp"></div>
+      <div class="panel">
+        <div class="panel-head">Percentile Required vs. Your Score</div>
+        <div class="chart-body">
+          <div class="scale-labels"><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span></div>
+          <div id="chart"></div>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-swatch" style="background:var(--green);"></span>Strong chance</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:var(--amber);"></span>Borderline / needs profile</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:var(--red);"></span>Unlikely this cycle</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:var(--ink); border-radius:50%;"></span>Your percentile</div>
+          </div>
         </div>
+      </div>
 
+      <div class="panel">
+        <div class="panel-head">Institute Breakdown</div>
         <table>
           <thead>
             <tr>
               <th>Institute</th>
-              <th>Est. required %ile</th>
+              <th>Est. Required %ile</th>
               <th>Your %ile</th>
               <th>Gap</th>
-              <th>Read</th>
+              <th>Verdict</th>
             </tr>
           </thead>
           <tbody id="tbody"></tbody>
         </table>
-
-        <div class="foot-note">
-          <b>How to read this:</b> "Est. required %ile" is a rough final-admit benchmark for your category, adjusted slightly for work-ex, 10th/12th/grad marks, gender diversity, and non-engineering background &mdash; factors IIMs weigh at the WAT/PI &amp; final composite stage, not the written qualifying cutoff itself. A single weak stage (say, a rough 10th or 12th) pulls the adjustment down even if your average looks fine, since most IIM composite scores weight all three academic stages separately. Real cutoffs move every year with exam difficulty and applicant pool, and FMS Delhi weighs Group Discussion + Interview heavily on top of CAT score. Treat this as directional, not official &mdash; always cross-check the current CAP bulletin / institute admission policy before making decisions.
+        <div class="note">
+          <b>How to read this:</b> "Est. required %ile" is a directional final-admit benchmark for your category, nudged by work-ex, 10th/12th/grad marks, gender diversity, and non-engineering background — factors weighed at the WAT/PI &amp; composite stage, not the written qualifying cutoff itself. FMS Delhi weighs GD-PI heavily on top of CAT score. Real cutoffs shift every cycle — cross-check the current CAP bulletin before making decisions.
         </div>
       </div>
+
     </div>
   </div>
 
@@ -290,10 +324,10 @@
     <span class="contact-label">Questions about your profile? Reach out —</span>
     <div class="contact-links">
       <a href="https://www.instagram.com/rachitray.ai/" target="_blank" rel="noopener noreferrer">Instagram</a>
-      <span class="dot">&middot;</span>
       <a href="https://www.linkedin.com/in/rachit-ray" target="_blank" rel="noopener noreferrer">LinkedIn</a>
     </div>
   </div>
+
 </div>
 
 <script>
@@ -306,6 +340,9 @@ const institutes = [
   {name:"IIM Indore",    code:"IIM-I", req:95.5},
   {name:"FMS Delhi",     code:"FMS",   req:99.0},
 ];
+
+const SCALE_MIN = 60, SCALE_MAX = 100;
+const toPct = v => Math.max(0, Math.min(100, (v - SCALE_MIN) / (SCALE_MAX - SCALE_MIN) * 100));
 
 const pctl = document.getElementById('pctl');
 const pctlOut = document.getElementById('pctlOut');
@@ -328,58 +365,68 @@ document.getElementById('evalBtn').addEventListener('click', ()=>{
   if (academics >= 80) profileAdj -= 0.2;
   else if (academics >= 70) profileAdj -= 0.1;
   else if (academics < 60) profileAdj += 0.3;
-  if (weakest < 55) profileAdj += 0.2; // one weak stage drags the profile down
+  if (weakest < 55) profileAdj += 0.2;
   if (gender === 'female') profileAdj -= 0.3;
   if (nonEngg) profileAdj -= 0.2;
 
-  const tbody = document.getElementById('tbody');
-  tbody.innerHTML = '';
-
-  let strongCount = 0;
-  let anyStrong = false;
-
-  institutes.forEach(inst=>{
+  const results = institutes.map(inst=>{
     const adjReq = inst.req + catDelta + profileAdj;
     const gap = userPctl - adjReq;
+    let tier;
+    if (gap >= 0.5) tier = 'strong';
+    else if (gap >= -0.5) tier = 'mid';
+    else if (gap >= -2) tier = 'mid';
+    else tier = 'low';
+    return {...inst, adjReq, gap, tier};
+  });
 
-    let badgeClass, badgeText;
-    if (gap >= 0.5) { badgeClass='b-strong'; badgeText='Strong Chance'; strongCount++; anyStrong=true; }
-    else if (gap >= -0.5) { badgeClass='b-mid'; badgeText='Borderline'; }
-    else if (gap >= -2) { badgeClass='b-mid'; badgeText='Needs Strong Profile'; }
-    else { badgeClass='b-low'; badgeText='Unlikely This Cycle'; }
+  // KPIs
+  document.getElementById('kpiPctl').textContent = userPctl.toFixed(1);
+  const strongCount = results.filter(r=>r.tier==='strong').length;
+  document.getElementById('kpiStrong').textContent = `${strongCount} / ${results.length}`;
+  document.getElementById('kpiAdj').textContent = (catDelta + profileAdj >= 0 ? '+' : '') + (catDelta + profileAdj).toFixed(1);
+  const closest = [...results].sort((a,b)=> Math.abs(a.gap) - Math.abs(b.gap))[0];
+  document.getElementById('kpiReach').textContent = closest.code;
+  document.getElementById('kpiReachSub').textContent = `${closest.name} · gap ${closest.gap>=0?'+':''}${closest.gap.toFixed(1)}`;
 
-    const gapClass = gap >= 0 ? 'gap-pos' : 'gap-neg';
-    const gapStr = (gap >= 0 ? '+' : '') + gap.toFixed(1);
+  // chart
+  const chart = document.getElementById('chart');
+  chart.innerHTML = '';
+  const userMarkerPct = toPct(userPctl).toFixed(2);
+  results.forEach(r=>{
+    const fillPct = toPct(r.adjReq).toFixed(2);
+    const row = document.createElement('div');
+    row.className = 'bullet-row';
+    row.innerHTML = `
+      <div class="b-label">${r.name}<span class="code">${r.code}</span></div>
+      <div class="b-track">
+        <div class="b-fill ${r.tier}" style="width:${fillPct}%"></div>
+        <div class="b-marker" style="left:${userMarkerPct}%"></div>
+      </div>
+    `;
+    chart.appendChild(row);
+  });
 
+  // table
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  results.forEach(r=>{
+    const badgeClass = r.tier==='strong' ? 'b-strong' : r.tier==='mid' ? 'b-mid' : 'b-low';
+    const badgeText = r.tier==='strong' ? 'Strong Chance' : r.tier==='mid' ? (r.gap>=-0.5?'Borderline':'Needs Strong Profile') : 'Unlikely This Cycle';
+    const gapClass = r.gap >= 0 ? 'gap-pos' : 'gap-neg';
+    const gapStr = (r.gap >= 0 ? '+' : '') + r.gap.toFixed(1);
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><span class="inst-name">${inst.name}</span><span class="inst-code">${inst.code}</span></td>
-      <td class="mono">${adjReq.toFixed(1)}</td>
-      <td class="mono">${userPctl.toFixed(1)}</td>
-      <td class="mono ${gapClass}">${gapStr}</td>
+      <td><span class="inst-name">${r.name}</span><span class="inst-code">${r.code}</span></td>
+      <td class="mono num-lg">${r.adjReq.toFixed(1)}</td>
+      <td class="mono num-lg">${userPctl.toFixed(1)}</td>
+      <td class="mono num-lg ${gapClass}">${gapStr}</td>
       <td><span class="badge ${badgeClass}">${badgeText}</span></td>
     `;
     tbody.appendChild(tr);
   });
-
-  const stamp = document.getElementById('stamp');
-  stamp.classList.remove('stamped','strong');
-  void stamp.offsetWidth; // restart animation
-  if (strongCount >= 3) {
-    stamp.classList.add('strong');
-    stamp.textContent = 'Strong Profile Across BLACKI';
-  } else if (strongCount >= 1) {
-    stamp.classList.add('strong');
-    stamp.textContent = `Shortlist Likely at ${strongCount} Institute${strongCount>1?'s':''}`;
-  } else {
-    stamp.textContent = 'Aim Higher This Cycle';
-  }
-  stamp.classList.add('stamped');
-
-  document.getElementById('results').style.display = 'block';
 });
 
-// auto-run once on load with defaults
 document.getElementById('evalBtn').click();
 </script>
 </body>
