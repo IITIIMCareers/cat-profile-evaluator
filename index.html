@@ -76,8 +76,16 @@
     padding:9px 10px; font-family:var(--sans); font-size:13.5px; border-radius:4px;
   }
   select:focus, input:focus{outline:none; border-color:var(--maroon);}
-  .slider-row{display:flex; flex-direction:column; gap:8px;}
+  .slider-row{display:flex; flex-direction:column; gap:10px;}
+  .pctl-type{width:110px;}
   .pct-readout{font-family:var(--mono); font-size:30px; font-weight:700; color:var(--maroon); line-height:1;}
+  .pctl-type{
+    width:100%; background:var(--bg-elev2); border:1px solid var(--line); border-radius:4px;
+    font-family:var(--mono); font-size:28px; font-weight:700; color:var(--maroon); line-height:1;
+    padding:8px 10px; text-align:left; -moz-appearance:textfield;
+  }
+  .pctl-type:focus{outline:none; border-color:var(--maroon);}
+  .pctl-type::-webkit-inner-spin-button, .pctl-type::-webkit-outer-spin-button{opacity:.6;}
   input[type=range]{
     -webkit-appearance:none; width:100%; height:3px; background:var(--line); border-radius:2px; margin-top:4px;
   }
@@ -204,7 +212,7 @@
         <div class="field">
           <label>Overall CAT Percentile</label>
           <div class="slider-row">
-            <div class="pct-readout" id="pctlOut">95.0</div>
+            <input type="number" id="pctlInput" class="pctl-type" min="60" max="100" step="0.1" value="95.0" inputmode="decimal">
             <input type="range" id="pctl" min="60" max="100" step="0.1" value="95">
           </div>
         </div>
@@ -345,11 +353,32 @@ const SCALE_MIN = 60, SCALE_MAX = 100;
 const toPct = v => Math.max(0, Math.min(100, (v - SCALE_MIN) / (SCALE_MAX - SCALE_MIN) * 100));
 
 const pctl = document.getElementById('pctl');
-const pctlOut = document.getElementById('pctlOut');
-pctl.addEventListener('input', ()=> pctlOut.textContent = parseFloat(pctl.value).toFixed(1));
+const pctlInput = document.getElementById('pctlInput');
+
+function clampPctl(v){
+  if (isNaN(v)) return 95;
+  return Math.max(60, Math.min(100, v));
+}
+
+pctl.addEventListener('input', ()=>{
+  pctlInput.value = parseFloat(pctl.value).toFixed(1);
+});
+
+pctlInput.addEventListener('input', ()=>{
+  const v = clampPctl(parseFloat(pctlInput.value));
+  pctl.value = v;
+});
+
+pctlInput.addEventListener('blur', ()=>{
+  const v = clampPctl(parseFloat(pctlInput.value));
+  pctlInput.value = v.toFixed(1);
+  pctl.value = v;
+});
 
 document.getElementById('evalBtn').addEventListener('click', ()=>{
-  const userPctl = parseFloat(pctl.value);
+  const userPctl = clampPctl(parseFloat(pctlInput.value));
+  pctlInput.value = userPctl.toFixed(1);
+  pctl.value = userPctl;
   const catDelta = parseFloat(document.getElementById('category').value);
   const workex = parseFloat(document.getElementById('workex').value) || 0;
   const m10 = parseFloat(document.getElementById('marks10').value) || 0;
