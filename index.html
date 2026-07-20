@@ -86,6 +86,8 @@
   }
   .pctl-type:focus{outline:none; border-color:var(--maroon);}
   .pctl-type::-webkit-inner-spin-button, .pctl-type::-webkit-outer-spin-button{opacity:.6;}
+  .score-hint{font-size:10.5px; color:var(--ink-faint); margin-top:6px; line-height:1.4;}
+  #scoreInput{width:100%; font-size:20px;}
   input[type=range]{
     -webkit-appearance:none; width:100%; height:3px; background:var(--line); border-radius:2px; margin-top:4px;
   }
@@ -151,7 +153,7 @@
   .legend-swatch{width:10px; height:10px; border-radius:2px;}
 
   /* table panel */
-  table{width:100%; border-collapse:collapse;}
+  table{width:100%; border-collapse:collapse; min-width:640px;}
   thead th{
     text-align:left; font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase;
     color:var(--ink-faint); padding:12px 16px; border-bottom:1px solid var(--line); font-weight:600;
@@ -215,6 +217,12 @@
             <input type="number" id="pctlInput" class="pctl-type" min="60" max="100" step="0.1" value="95.0" inputmode="decimal">
             <input type="range" id="pctl" min="60" max="100" step="0.1" value="95">
           </div>
+        </div>
+
+        <div class="field">
+          <label>— or — Your CAT Score (out of 198)</label>
+          <input type="number" id="scoreInput" class="pctl-type" min="0" max="198" step="0.1" value="" placeholder="e.g. 92" inputmode="decimal">
+          <div class="score-hint" id="scoreHint">Type either field — they auto-sync (approx.)</div>
         </div>
 
         <div class="field">
@@ -308,11 +316,13 @@
 
       <div class="panel">
         <div class="panel-head">Institute Breakdown</div>
+        <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
               <th>Institute</th>
               <th>Est. Required %ile</th>
+              <th>Approx. Marks Needed<br>(out of 198)</th>
               <th>Your %ile</th>
               <th>Gap</th>
               <th>Verdict</th>
@@ -320,8 +330,9 @@
           </thead>
           <tbody id="tbody"></tbody>
         </table>
+        </div>
         <div class="note">
-          <b>How to read this:</b> "Est. required %ile" is a directional final-admit benchmark for your category, nudged by work-ex, 10th/12th/grad marks, gender diversity, and non-engineering background — factors weighed at the WAT/PI &amp; composite stage, not the written qualifying cutoff itself. FMS Delhi weighs GD-PI heavily on top of CAT score. Real cutoffs shift every cycle — cross-check the current CAP bulletin before making decisions.
+          <b>How to read this:</b> "Est. required %ile" is a directional final-admit benchmark for your category, nudged by work-ex, 10th/12th/grad marks, gender diversity, and non-engineering background — factors weighed at the WAT/PI &amp; composite stage, not the written qualifying cutoff itself. Typing a raw score into "Your CAT Score" auto-converts it to a percentile (and vice versa) using recent-cycle score-vs-percentile trends — but CAT re-normalizes marks-to-percentile every slot and every year based on paper difficulty, so this conversion can be off by several marks either way. "Approx. marks needed" per institute uses the same conversion. Treat both as ballparks for prep planning, not exact targets — check the official percentile predictor once your answer key is out. FMS Delhi weighs GD-PI heavily on top of CAT score. Real cutoffs shift every cycle — cross-check the current CAP bulletin before making decisions.
         </div>
       </div>
 
@@ -352,21 +363,75 @@ const institutes = [
 const SCALE_MIN = 60, SCALE_MAX = 100;
 const toPct = v => Math.max(0, Math.min(100, (v - SCALE_MIN) / (SCALE_MAX - SCALE_MIN) * 100));
 
+// Approximate percentile -> raw marks (out of 198) anchors, synthesized from
+// recent-cycle CAT score-vs-percentile trends. Marks-percentile mapping is
+// re-normalized every slot/year, so this is directional only.
+const MARK_ANCHORS = [
+  [60, 10], [65, 14], [70, 18], [75, 23], [80, 29], [85, 36], [90, 46],
+  [93, 55], [95, 63], [96, 69], [97, 75], [98, 82], [98.5, 87], [99, 92],
+  [99.5, 100], [99.9, 113], [100, 151]
+];
+
+function percentileToMarks(p){
+  p = Math.max(60, Math.min(100, p));
+  for (let i = 0; i < MARK_ANCHORS.length - 1; i++){
+    const [p1, m1] = MARK_ANCHORS[i];
+    const [p2, m2] = MARK_ANCHORS[i+1];
+    if (p >= p1 && p <= p2){
+      const t = (p - p1) / (p2 - p1);
+      return m1 + t * (m2 - m1);
+    }
+  }
+  return MARK_ANCHORS[MARK_ANCHORS.length - 1][1];
+}
+
+function marksRangeLabel(p){
+  const mid = percentileToMarks(p);
+  // wider band at the sharper, more volatile top end of the curve
+  const width = Math.max(4, mid * 0.09);
+  const low = Math.max(0, Math.round(mid - width));
+  const high = Math.round(mid + width);
+  return `${low}–${high}`;
+}
+
+function marksToPercentile(m){
+  m = Math.max(MARK_ANCHORS[0][1], Math.min(MARK_ANCHORS[MARK_ANCHORS.length-1][1], m));
+  for (let i = 0; i < MARK_ANCHORS.length - 1; i++){
+    const [p1, m1] = MARK_ANCHORS[i];
+    const [p2, m2] = MARK_ANCHORS[i+1];
+    if (m >= m1 && m <= m2){
+      const t = (m - m1) / (m2 - m1);
+      return p1 + t * (p2 - p1);
+    }
+  }
+  return MARK_ANCHORS[MARK_ANCHORS.length - 1][0];
+}
+
 const pctl = document.getElementById('pctl');
 const pctlInput = document.getElementById('pctlInput');
+const scoreInput = document.getElementById('scoreInput');
 
 function clampPctl(v){
   if (isNaN(v)) return 95;
   return Math.max(60, Math.min(100, v));
 }
 
+function syncFromPercentile(p){
+  pctl.value = p;
+  pctlInput.value = p.toFixed(1);
+  scoreInput.value = Math.round(percentileToMarks(p));
+}
+
 pctl.addEventListener('input', ()=>{
-  pctlInput.value = parseFloat(pctl.value).toFixed(1);
+  const v = parseFloat(pctl.value);
+  pctlInput.value = v.toFixed(1);
+  scoreInput.value = Math.round(percentileToMarks(v));
 });
 
 pctlInput.addEventListener('input', ()=>{
   const v = clampPctl(parseFloat(pctlInput.value));
   pctl.value = v;
+  scoreInput.value = Math.round(percentileToMarks(v));
 });
 
 pctlInput.addEventListener('blur', ()=>{
@@ -374,6 +439,17 @@ pctlInput.addEventListener('blur', ()=>{
   pctlInput.value = v.toFixed(1);
   pctl.value = v;
 });
+
+scoreInput.addEventListener('input', ()=>{
+  const m = parseFloat(scoreInput.value);
+  if (isNaN(m)) return;
+  const p = marksToPercentile(m);
+  pctl.value = p;
+  pctlInput.value = p.toFixed(1);
+});
+
+// initialize score field from default percentile
+scoreInput.value = Math.round(percentileToMarks(parseFloat(pctlInput.value)));
 
 document.getElementById('evalBtn').addEventListener('click', ()=>{
   const userPctl = clampPctl(parseFloat(pctlInput.value));
@@ -448,6 +524,7 @@ document.getElementById('evalBtn').addEventListener('click', ()=>{
     tr.innerHTML = `
       <td><span class="inst-name">${r.name}</span><span class="inst-code">${r.code}</span></td>
       <td class="mono num-lg">${r.adjReq.toFixed(1)}</td>
+      <td class="mono num-lg">${marksRangeLabel(r.adjReq)}</td>
       <td class="mono num-lg">${userPctl.toFixed(1)}</td>
       <td class="mono num-lg ${gapClass}">${gapStr}</td>
       <td><span class="badge ${badgeClass}">${badgeText}</span></td>
